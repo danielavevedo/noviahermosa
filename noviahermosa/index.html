@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>💘 San Valentín</title>
+    <style>
+        :root {
+            --bg1: #ffeff6;
+            --bg2: #ffe3ee;
+            --card: #ffffffcc;
+            --text: #2b2b2b;
+            --yes: #ff3b7a;
+            --no: #6b7280;
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+            color: var(--text);
+            background: radial-gradient(circle at top, var(--bg1), var(--bg2));
+            overflow: hidden;
+        }
+
+        .wrap {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .card {
+            width: min(520px, 92vw);
+            background: var(--card);
+            backdrop-filter: blur(8px);
+            border: 1px solid #ffffff80;
+            border-radius: 22px;
+            padding: 18px 18px 22px;
+            box-shadow: 0 18px 55px #ff3b7a20;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        h1 {
+            margin: 10px 0 8px;
+            font-size: 28px;
+            line-height: 1.15;
+        }
+
+        p {
+            margin: 0 0 14px;
+            opacity: .85;
+        }
+
+        .pic {
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            border-radius: 18px;
+            overflow: hidden;
+            background: #fff;
+            box-shadow: 0 12px 35px #00000010;
+            margin-bottom: 14px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .pic img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background: #fff;
+            display: block;
+        }
+
+        /* ✅ Zona donde se mueve el NO (dentro de la tarjeta) */
+        .buttons {
+            position: relative;
+            height: 120px;
+            /* espacio para moverse */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        button {
+            border: 0;
+            padding: 12px 18px;
+            border-radius: 14px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform .12s ease, filter .12s ease;
+            user-select: none;
+            font-weight: 700;
+        }
+
+        button:active {
+            transform: scale(.98);
+        }
+
+        #yesBtn {
+            background: linear-gradient(135deg, #ff3b7a, #ff7aa6);
+            color: white;
+            box-shadow: 0 10px 24px #ff3b7a40;
+            z-index: 2;
+        }
+
+        #yesBtn:hover {
+            filter: brightness(1.05);
+        }
+
+        /* ✅ NO se mueve pero siempre arriba del GIF */
+        #noBtn {
+            position: absolute;
+            background: #e5e7eb;
+            color: #111827;
+            border: 1px solid #d1d5db;
+            z-index: 10;
+        }
+
+        /* Deja el "Sí" fijo abajo */
+        #yesBtn {
+            margin-top: 52px;
+        }
+
+        .badge {
+            display: inline-flex;
+            gap: 8px;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: #fff;
+            border: 1px solid #ffd1e1;
+            font-weight: 700;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        /* ===== Capas finales (backdrop + modal) ===== */
+        .backdrop {
+            position: fixed;
+            inset: 0;
+            display: none;
+            z-index: 30;
+            background: radial-gradient(circle at center, #ffffffb8, #ffe3eecc);
+            opacity: 0.85;
+        }
+
+        .backdrop.show {
+            display: block;
+        }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            z-index: 100;
+            /* ✅ arriba de todo */
+            pointer-events: none;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal .box {
+            pointer-events: auto;
+            width: min(560px, 92vw);
+            background: #fff;
+            border-radius: 24px;
+            padding: 22px;
+            box-shadow: 0 18px 60px #ff3b7a25;
+            border: 1px solid #ffd1e1;
+        }
+
+
+        /* Partículas */
+        .particle {
+            position: fixed;
+            left: 0;
+            top: 0;
+            pointer-events: none;
+            z-index: 40;
+            will-change: transform;
+            filter: drop-shadow(0 8px 10px #00000018);
+        }
+
+        .particle.heart {
+            font-size: 22px;
+        }
+
+        .particle.love {
+            font-size: 18px;
+            font-weight: 900;
+            color: #ff2d6d;
+            text-shadow: 0 2px 0 #ffffff, 0 10px 18px #ff2d6d22;
+            letter-spacing: .6px;
+        }
+
+        .fall-photo {
+            position: fixed;
+            top: -90px;
+            left: 0;
+
+            width: 78px;
+            /* ✅ más grande */
+            height: 78px;
+            object-fit: cover;
+            border-radius: 14px;
+
+            background: #fff;
+            /* ✅ tapa transparencias */
+            padding: 4px;
+            border: 1px solid #ffd1e1;
+            box-shadow: 0 12px 22px #00000025;
+
+            pointer-events: none;
+            z-index: 60;
+            /* ✅ encima del backdrop (30), debajo del modal (100) */
+            opacity: 1;
+            animation: photoFall linear forwards;
+        }
+
+        @keyframes photoFall {
+            to {
+                transform: translateY(115vh) rotate(360deg);
+                opacity: 1;
+                /* ✅ sin fade */
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <div class="card">
+            <div class="pic">
+                <!-- Cambia el src por tu gif: ejemplo "amor.gif" -->
+                <img src="562gun.webp" alt="GIF de amor" onerror="this.src='https://picsum.photos/900/600?blur=1';">
+            </div>
+
+            <h1>💘 ¿Quieres ser mi San Valentín?</h1>
+            <p>El “No” es tímido… 😅</p>
+
+            <div class="buttons">
+                <button id="noBtn">No 🙈</button>
+                <button id="yesBtn">Sí 💖</button>
+            </div>
+
+            <div class="badge">✨ Solo se puede apretar el “Sí”</div>
+        </div>
+    </div>
+
+    <div class="backdrop" id="backdrop"></div>
+
+    <div class="modal" id="modal">
+        <div class="box">
+            <h2>AAAAA 😍💘</h2>
+            <p>¡shiiiiiiiiii!!!!!! 💖</p>
+        </div>
+    </div>
+
+
+    <script>
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        const backdrop = document.getElementById('backdrop');
+        const modal = document.getElementById('modal');
+
+        const buttonsBox = document.querySelector('.buttons');
+
+
+        function startPhotoRain() {
+            // ✅ pon aquí tus fotos (pueden repetirse)
+            const photos = [
+                "WhatsApp Image 2026-02-11 at 11.04.06 PM.jpeg",
+                "2.jpeg",
+                "3.jpeg",
+                "4.jpeg",
+                "5.jpeg",
+                "6.jpeg",
+                "7.jpeg",
+                "8.jpeg",
+                "9.jpeg",
+                "10.jpeg"
+            ];
+
+            const total = 50; // cuántas caen
+            for (let i = 0; i < total; i++) {
+                setTimeout(() => {
+                    const img = document.createElement("img");
+                    img.className = "fall-photo";
+                    img.src = photos[Math.floor(Math.random() * photos.length)];
+
+                    // posición random en X
+                    img.style.left = rand(0, window.innerWidth - 50) + "px";
+
+                    // duración random (velocidad)
+                    const dur = rand(2.5, 5.0);
+                    img.style.animationDuration = dur + "s";
+
+                    // tamaño random pequeño (opcional)
+                    const size = rand(70, 110);  // antes 34-56
+
+                    img.style.width = size + "px";
+                    img.style.height = size + "px";
+
+                    document.body.appendChild(img);
+
+                    // borrar al terminar
+                    setTimeout(() => img.remove(), (dur + 0.3) * 1000);
+                }, i * 120); // intervalo entre fotos
+            }
+        }
+
+        function rand(min, max) { return Math.random() * (max - min) + min; }
+
+        function centerNo() {
+            const box = buttonsBox.getBoundingClientRect();
+            const b = noBtn.getBoundingClientRect();
+            noBtn.style.left = ((box.width - b.width) / 2) + 'px';
+            noBtn.style.top = '10px';
+        }
+
+        function moveNoInsideBox() {
+            const box = buttonsBox.getBoundingClientRect();
+            const b = noBtn.getBoundingClientRect();
+
+            const padding = 8;
+            const minX = padding;
+            const maxX = (box.width - b.width - padding);
+            const minY = padding;
+            const maxY = (box.height - b.height - padding);
+
+            const x = rand(minX, Math.max(minX, maxX));
+            const y = rand(minY, Math.max(minY, maxY));
+
+            noBtn.style.left = x + 'px';
+            noBtn.style.top = y + 'px';
+        }
+
+        // ✅ SOLO click/tap
+        noBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            moveNoInsideBox();
+        });
+
+        noBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            moveNoInsideBox();
+        }, { passive: false });
+
+        window.addEventListener('resize', centerNo);
+        centerNo();
+
+        // ====== celebración (corazones + TE AMO rebotando) ======
+        function spawnBouncer(type) {
+            const el = document.createElement('div');
+            el.className = 'particle ' + type;
+            el.textContent = (type === 'heart') ? '💖' : 'TE AMO';
+
+            let x = rand(0, window.innerWidth);
+            let y = rand(0, window.innerHeight);
+            let vx = rand(-3.8, 3.8);
+            let vy = rand(-3.8, 3.8);
+            const scale = rand(0.85, 1.6);
+
+            document.body.appendChild(el);
+
+            let life = 0;
+            const maxLife = rand(520, 900);
+
+            function tick() {
+                life++;
+                x += vx; y += vy;
+
+                const r = el.getBoundingClientRect();
+                if (x <= 0 || x + r.width >= window.innerWidth) vx *= -1;
+                if (y <= 0 || y + r.height >= window.innerHeight) vy *= -1;
+
+                vx += rand(-0.05, 0.05);
+                vy += rand(-0.05, 0.05);
+
+                el.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+
+                if (life < maxLife) requestAnimationFrame(tick);
+                else el.remove();
+            }
+            requestAnimationFrame(tick);
+        }
+
+        function celebration(){
+  backdrop.classList.add('show');
+  modal.classList.add('show');
+
+  for(let i=0;i<60;i++) setTimeout(()=>spawnBouncer('heart'), i*35);
+  for(let i=0;i<35;i++) setTimeout(()=>spawnBouncer('love'), i*55);
+}
+
+
+        yesBtn.addEventListener('click', () => {
+            noBtn.style.display = 'none';
+            celebration();
+            startPhotoRain();
+        });
+    </script>
+</body>
+
+</html>
